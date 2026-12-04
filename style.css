@@ -1,0 +1,167 @@
+/* style.css — styling for the Password Generator.
+   Colours live in one place (:root) so they're easy to change later. */
+
+/* ---------- Colours (CSS variables) ---------- */
+:root {
+  --page-bg: #f1f5f9;      /* light grey-blue page background */
+  --card-bg: #ffffff;      /* white card */
+  --text: #1f2937;         /* main text: near-black */
+  --text-muted: #4b5563;   /* secondary text */
+  --border: #cbd5e1;       /* thin borders */
+  --accent: #2563eb;       /* button blue */
+  --accent-hover: #1d4ed8; /* darker blue on hover */
+  --accent-active: #1e40af;/* darkest blue while pressed */
+  --focus: #2563eb;        /* keyboard focus outline */
+  --error: #b91c1c;        /* error red */
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  --radius: 12px;
+}
+
+/* ---------- Basics ---------- */
+
+/* Make width include padding and border, so "width: 100%" never overflows. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  background: var(--page-bg);
+  color: var(--text);
+  /* The device's own built-in font: clean, readable, nothing to download. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- The card ---------- */
+main {
+  max-width: 480px; /* never wider than this... */
+  margin: 0 auto;   /* ...and centred horizontally */
+  padding: 1.75rem;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+/* Each block directly inside the card (password box, slider) gets space below it. */
+main > div {
+  margin-bottom: 1.25rem;
+}
+
+main > div label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+/* ---------- Password box ---------- */
+#password {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--page-bg);
+  color: var(--text);
+  /* Monospace: every character the same width, and l / 1 / O / 0 look more different. */
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Courier New", monospace;
+  font-size: 1.25rem;
+}
+
+/* ---------- Length slider ---------- */
+#length {
+  width: 100%;
+  accent-color: var(--accent); /* colours the slider in our blue */
+}
+
+/* Digits all the same width, so the label doesn't wiggle as the number changes. */
+#length-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Checkboxes ---------- */
+fieldset {
+  margin: 0 0 1.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+
+/* One row per checkbox, at least 44px tall: a comfortable size to tap. */
+fieldset > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+fieldset input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* The label fills the rest of the row, so clicking anywhere on it ticks the box. */
+fieldset label {
+  flex: 1;
+  cursor: pointer;
+}
+
+/* ---------- Generate button ---------- */
+#generate {
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#generate:hover {
+  background: var(--accent-hover);
+}
+
+#generate:active {
+  background: var(--accent-active);
+  transform: translateY(1px); /* tiny "pressed down" nudge */
+}
+
+/* ---------- Error message ---------- */
+/* No margin while empty, so it leaves no gap. (We don't use display: none,
+   because some screen readers then miss the message when it appears.) */
+#error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}
+
+#error:not(:empty) {
+  margin-top: 1rem;
+}
+
+/* ---------- Keyboard focus ---------- */
+/* A clear outline on whatever the keyboard is on. Never remove this. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
