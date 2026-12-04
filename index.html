@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Password Generator</h1>
+
+    <!-- The generated password. Read-only so people can select/copy it but not type in it.
+         spellcheck/autocomplete are off so the browser never checks or remembers the password. -->
+    <div>
+      <label for="password">Your new password</label>
+      <input type="text" id="password" readonly spellcheck="false" autocomplete="off">
+    </div>
+
+    <!-- Length slider. The number inside the label is updated live by app.js. -->
+    <div>
+      <label for="length">Length: <span id="length-value">16</span></label>
+      <input type="range" id="length" min="8" max="64" value="16">
+    </div>
+
+    <!-- Character types. A fieldset + legend groups the checkboxes for screen readers. -->
+    <fieldset>
+      <legend>Include</legend>
+
+      <div>
+        <input type="checkbox" id="uppercase" checked>
+        <label for="uppercase">Uppercase (A–Z)</label>
+      </div>
+      <div>
+        <input type="checkbox" id="lowercase" checked>
+        <label for="lowercase">Lowercase (a–z)</label>
+      </div>
+      <div>
+        <input type="checkbox" id="numbers" checked>
+        <label for="numbers">Numbers (0–9)</label>
+      </div>
+      <div>
+        <input type="checkbox" id="symbols" checked>
+        <label for="symbols">Symbols (!@#…)</label>
+      </div>
+    </fieldset>
+
+    <button type="button" id="generate">Generate</button>
+
+    <!-- Error messages appear here. role="alert" makes screen readers read them out. -->
+    <p id="error" role="alert"></p>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
