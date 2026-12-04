@@ -1,0 +1,21 @@
+# Private project notes for Claude (never commit)
+CLAUDE.md
+
+# Secrets
+.env
+.env.*
+
+# Installed packages (can always be re-downloaded)
+node_modules/
+
+# Log files
+*.log
+
+# Files your operating system creates automatically
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
