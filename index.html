@@ -14,7 +14,17 @@
          spellcheck/autocomplete are off so the browser never checks or remembers the password. -->
     <div class="field">
       <label for="password">Your new password</label>
-      <input type="text" id="password" readonly spellcheck="false" autocomplete="off">
+
+      <!-- The password box and the Copy button sit side by side in one row. -->
+      <div class="password-row">
+        <input type="text" id="password" readonly spellcheck="false" autocomplete="off">
+        <!-- aria-label gives screen readers the full name, even while the text says "Copied!". -->
+        <button type="button" id="copy" aria-label="Copy password">Copy</button>
+      </div>
+
+      <!-- Invisible on screen; screen readers announce changes here ("Password copied").
+           OK to be live: it only changes when the user clicks Copy. -->
+      <p class="visually-hidden" id="copy-status" aria-live="polite"></p>
 
       <!-- Strength meter. app.js sets ONE class on it (strength-weak / -medium / -strong)
            and the CSS decides the bar's width and colour. The bar is only decoration

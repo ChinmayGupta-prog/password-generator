@@ -12,6 +12,13 @@ const generateButton = document.getElementById('generate');
 const errorBox = document.getElementById('error');
 const strengthMeter = document.getElementById('strength');
 const strengthText = document.getElementById('strength-text');
+const copyButton = document.getElementById('copy');
+const copyStatus = document.getElementById('copy-status');
+
+// How long the button says "Copied!" before going back to "Copy".
+const COPIED_MESSAGE_MS = 2000;
+// The id of the running "go back to Copy" timer, so we can cancel it.
+let copiedTimer = null;
 
 // Which CSS class goes with each strength label. The CSS decides what each looks like.
 const STRENGTH_CLASSES = {
@@ -68,6 +75,50 @@ function updatePassword() {
     strengthMeter.classList.add(STRENGTH_CLASSES[label]); // set the new one
     strengthText.textContent = `Strength: ${label}`;
   }
+
+  // Copy button: the old "Copied!" no longer applies to this new password,
+  // and there's nothing to copy when the box is empty.
+  resetCopyFeedback();
+  copyButton.disabled = passwordBox.value === '';
+}
+
+// ---------- Copy to clipboard ----------
+
+// Puts the Copy button and the screen-reader message back to normal.
+function resetCopyFeedback() {
+  clearTimeout(copiedTimer);
+  copiedTimer = null;
+  copyButton.textContent = 'Copy';
+  copyStatus.textContent = '';
+}
+
+// Copies the password. "async" lets us "await" the clipboard, which can take a moment.
+// The password is never logged or sent anywhere: it only goes to the clipboard.
+async function copyPassword() {
+  const password = passwordBox.value;
+  if (password === '') {
+    return; // nothing to copy (the button is disabled then anyway)
+  }
+
+  try {
+    await navigator.clipboard.writeText(password);
+
+    // Success
+    errorBox.textContent = '';
+    copyButton.textContent = 'Copied!';
+    copyStatus.textContent = 'Password copied';
+
+    // Clicked again within 2 seconds? Cancel the old timer and start a fresh one.
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(resetCopyFeedback, COPIED_MESSAGE_MS);
+  } catch {
+    // No clipboard support, or the browser blocked it. Help the user copy by hand.
+    // (The error area has role="alert", so screen readers announce this already.)
+    resetCopyFeedback();
+    errorBox.textContent = "Couldn't copy. Select the password and press Ctrl + C.";
+    passwordBox.focus();
+    passwordBox.select(); // highlight the whole password, ready for Ctrl + C
+  }
 }
 
 // ---------- When should we make a new password? ----------
@@ -76,6 +127,9 @@ for (const box of Object.values(checkboxes)) {
   box.addEventListener('change', updatePassword); // a box is ticked or unticked
 }
 generateButton.addEventListener('click', updatePassword); // Generate is clicked
+
+// Copying is a separate action: it must NOT make a new password.
+copyButton.addEventListener('click', copyPassword);
 
 // When the page first loads. (Module scripts run after the page is built,
 // so all the elements above already exist.)
