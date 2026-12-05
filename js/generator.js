@@ -15,6 +15,11 @@ export const LOOK_ALIKES = '0Oo1lI|';
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 64;
 
+// Strength thresholds, in bits of entropy.
+// Below MEDIUM → "Weak", from MEDIUM up to (not including) STRONG → "Medium", STRONG or more → "Strong".
+export const MEDIUM_THRESHOLD_BITS = 60;
+export const STRONG_THRESHOLD_BITS = 80;
+
 // Links each option name (as used in the options object) to its character set.
 const CHARACTER_SETS = {
   uppercase: UPPERCASE,
@@ -112,6 +117,52 @@ export function generatePassword(length, options = {}) {
   shuffle(chars);
 
   return chars.join('');
+}
+
+// ---------- Strength (Feature 3) ----------
+
+/**
+ * Entropy in bits = length × log2(poolSize).
+ * Each bit doubles the number of guesses an attacker would need.
+ * A pool of 0 or 1 characters gives no randomness at all, so 0 bits.
+ */
+export function calculateEntropy(length, poolSize) {
+  if (poolSize <= 1) {
+    return 0;
+  }
+  return length * Math.log2(poolSize);
+}
+
+/**
+ * Turns bits into a word: "Weak", "Medium" or "Strong".
+ */
+export function getStrengthLabel(bits) {
+  if (bits >= STRONG_THRESHOLD_BITS) {
+    return 'Strong';
+  }
+  if (bits >= MEDIUM_THRESHOLD_BITS) {
+    return 'Medium';
+  }
+  return 'Weak';
+}
+
+/**
+ * Rates a password made with these settings.
+ * Returns { bits, label }, e.g. { bits: 102, label: 'Strong' }.
+ * Uses the real pool, so excludeLookAlikes is taken into account.
+ * If no character type is selected, returns { bits: 0, label: null }
+ * (no error), so the page can simply hide the meter.
+ */
+export function rateStrength(length, options = {}) {
+  const poolSize = buildCharacterPool(options).length;
+  if (poolSize === 0) {
+    return { bits: 0, label: null };
+  }
+
+  // Round DOWN to a whole number: we never claim more strength than there is,
+  // and the label always matches the number shown (e.g. 79.6 → "79 bits, Medium").
+  const bits = Math.floor(calculateEntropy(length, poolSize));
+  return { bits, label: getStrengthLabel(bits) };
 }
 
 // ---------- Private helpers (not exported) ----------

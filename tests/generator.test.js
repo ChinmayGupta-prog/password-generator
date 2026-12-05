@@ -13,6 +13,9 @@ import {
   buildCharacterPool,
   secureRandomInt,
   generatePassword,
+  calculateEntropy,
+  getStrengthLabel,
+  rateStrength,
 } from '../js/generator.js';
 
 const ALL_TYPES = { uppercase: true, lowercase: true, numbers: true, symbols: true };
@@ -170,4 +173,44 @@ test('excludeLookAlikes off: the pool still contains the look-alike characters',
       assert.ok(pool.includes(ch), `missing ${ch}`);
     }
   }
+});
+
+// ---------- Feature 3: strength ----------
+
+test('calculateEntropy: length 10 with pool 2 is exactly 10 bits; pool 0 or 1 is 0', () => {
+  assert.equal(calculateEntropy(10, 2), 10);
+  assert.equal(calculateEntropy(10, 1), 0);
+  assert.equal(calculateEntropy(10, 0), 0);
+});
+
+test('getStrengthLabel: exact boundaries (59.9, 60, 79.9, 80)', () => {
+  assert.equal(getStrengthLabel(59.9), 'Weak');
+  assert.equal(getStrengthLabel(60), 'Medium');
+  assert.equal(getStrengthLabel(79.9), 'Medium');
+  assert.equal(getStrengthLabel(80), 'Strong');
+});
+
+test('rateStrength: 8 numbers only → Weak, 12 all types → Medium, 16 all types → Strong', () => {
+  assert.equal(rateStrength(8, { ...NO_TYPES, numbers: true }).label, 'Weak'); // ~26.6 bits
+  assert.equal(rateStrength(12, ALL_TYPES).label, 'Medium'); // ~77.1 bits
+  assert.equal(rateStrength(16, ALL_TYPES).label, 'Strong'); // ~102.8 bits
+});
+
+test('rateStrength: bits is a whole number', () => {
+  const { bits } = rateStrength(12, ALL_TYPES);
+  assert.ok(Number.isInteger(bits), `not a whole number: ${bits}`);
+});
+
+test('rateStrength: excludeLookAlikes on gives fewer bits than off', () => {
+  const off = rateStrength(16, ALL_TYPES);
+  const on = rateStrength(16, { ...ALL_TYPES, excludeLookAlikes: true });
+  assert.ok(on.bits < off.bits, `on: ${on.bits}, off: ${off.bits}`);
+});
+
+test('rateStrength: no types selected → { bits: 0, label: null }', () => {
+  assert.deepEqual(rateStrength(16, NO_TYPES), { bits: 0, label: null });
+  assert.deepEqual(rateStrength(16, { ...NO_TYPES, excludeLookAlikes: true }), {
+    bits: 0,
+    label: null,
+  });
 });
