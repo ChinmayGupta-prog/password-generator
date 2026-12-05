@@ -11,11 +11,13 @@ const lengthValue = document.getElementById('length-value');
 const generateButton = document.getElementById('generate');
 const errorBox = document.getElementById('error');
 
+// Every checkbox on the page. (Each one gets a "change" listener below.)
 const checkboxes = {
   uppercase: document.getElementById('uppercase'),
   lowercase: document.getElementById('lowercase'),
   numbers: document.getElementById('numbers'),
   symbols: document.getElementById('symbols'),
+  excludeLookAlikes: document.getElementById('exclude-look-alikes'),
 };
 
 // ---------- The ONE place that updates the screen ----------
@@ -29,6 +31,7 @@ function updatePassword() {
     lowercase: checkboxes.lowercase.checked,
     numbers: checkboxes.numbers.checked,
     symbols: checkboxes.symbols.checked,
+    excludeLookAlikes: checkboxes.excludeLookAlikes.checked,
   };
 
   lengthValue.textContent = length;

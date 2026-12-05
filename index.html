@@ -12,13 +12,13 @@
 
     <!-- The generated password. Read-only so people can select/copy it but not type in it.
          spellcheck/autocomplete are off so the browser never checks or remembers the password. -->
-    <div>
+    <div class="field">
       <label for="password">Your new password</label>
       <input type="text" id="password" readonly spellcheck="false" autocomplete="off">
     </div>
 
     <!-- Length slider. The number inside the label is updated live by app.js. -->
-    <div>
+    <div class="field">
       <label for="length">Length: <span id="length-value">16</span></label>
       <input type="range" id="length" min="8" max="64" value="16">
     </div>
@@ -27,23 +27,30 @@
     <fieldset>
       <legend>Include</legend>
 
-      <div>
+      <div class="option">
         <input type="checkbox" id="uppercase" checked>
         <label for="uppercase">Uppercase (A–Z)</label>
       </div>
-      <div>
+      <div class="option">
         <input type="checkbox" id="lowercase" checked>
         <label for="lowercase">Lowercase (a–z)</label>
       </div>
-      <div>
+      <div class="option">
         <input type="checkbox" id="numbers" checked>
         <label for="numbers">Numbers (0–9)</label>
       </div>
-      <div>
+      <div class="option">
         <input type="checkbox" id="symbols" checked>
         <label for="symbols">Symbols (!@#…)</label>
       </div>
     </fieldset>
+
+    <!-- A different kind of setting (it removes characters rather than adding a type),
+         so it sits outside the "Include" group. -->
+    <div class="option standalone">
+      <input type="checkbox" id="exclude-look-alikes">
+      <label for="exclude-look-alikes">Exclude look-alike characters (0 O 1 l I)</label>
+    </div>
 
     <button type="button" id="generate">Generate</button>
 

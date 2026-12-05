@@ -9,6 +9,9 @@ export const LOWERCASE = 'abcdefghijklmnopqrstuvwxyz';
 export const NUMBERS = '0123456789';
 export const SYMBOLS = '!@#$%^&*()-_=+[]{};:,.?/';
 
+// Characters that are easy to mix up when reading (0/O/o, 1/l/I/|).
+export const LOOK_ALIKES = '0Oo1lI|';
+
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 64;
 
@@ -20,12 +23,23 @@ const CHARACTER_SETS = {
   symbols: SYMBOLS,
 };
 
+// Returns a copy of `set` without any look-alike characters,
+// e.g. '0123456789' → '23456789'.
+function removeLookAlikes(set) {
+  return [...set].filter((ch) => !LOOK_ALIKES.includes(ch)).join('');
+}
+
 // Returns a list of the character sets the user switched on,
 // e.g. { numbers: true, symbols: true } → ['0123456789', '!@#...'].
+// If excludeLookAlikes is on, look-alikes are removed from each set HERE,
+// so everything that uses these sets (the pool AND the guaranteed
+// characters) never sees a look-alike.
 function getSelectedSets(options = {}) {
-  return Object.keys(CHARACTER_SETS)
+  const sets = Object.keys(CHARACTER_SETS)
     .filter((name) => Boolean(options[name]))
     .map((name) => CHARACTER_SETS[name]);
+
+  return options.excludeLookAlikes ? sets.map(removeLookAlikes) : sets;
 }
 
 // ---------- Public functions ----------
@@ -33,6 +47,7 @@ function getSelectedSets(options = {}) {
 /**
  * Joins all chosen character sets into one string (the "pool").
  * Example: { uppercase: false, lowercase: false, numbers: true, symbols: false } → '0123456789'
+ * With excludeLookAlikes: true, look-alikes are left out → '23456789'
  */
 export function buildCharacterPool(options = {}) {
   return getSelectedSets(options).join('');
@@ -68,6 +83,7 @@ export function secureRandomInt(max) {
  * Creates a password.
  * - length: whole number from 8 to 64
  * - options: { uppercase, lowercase, numbers, symbols } (true/false each)
+ *   plus excludeLookAlikes (true/false, default false)
  * At least one character from every chosen type is guaranteed.
  */
 export function generatePassword(length, options = {}) {

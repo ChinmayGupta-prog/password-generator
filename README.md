@@ -6,7 +6,7 @@ Everything runs in your browser: nothing you generate is ever sent or saved anyw
 ## Features (version 1)
 
 - [x] Choose a length (8–64) and character types (A–Z, a–z, 0–9, symbols)
-- [ ] Exclude look-alike characters (0 O o 1 l I |)
+- [x] Exclude look-alike characters (0 O o 1 l I |)
 - [ ] Strength meter (Weak / Medium / Strong)
 - [ ] Copy to clipboard
 - [ ] Works well on phones

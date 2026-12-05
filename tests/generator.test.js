@@ -9,6 +9,7 @@ import {
   LOWERCASE,
   NUMBERS,
   SYMBOLS,
+  LOOK_ALIKES,
   buildCharacterPool,
   secureRandomInt,
   generatePassword,
@@ -115,4 +116,58 @@ test('100 generated passwords are all different', () => {
     passwords.add(generatePassword(16, ALL_TYPES));
   }
   assert.equal(passwords.size, 100);
+});
+
+// ---------- Feature 2: exclude look-alike characters ----------
+
+const ALL_NO_LOOK_ALIKES = { ...ALL_TYPES, excludeLookAlikes: true };
+
+test('excludeLookAlikes on: no look-alike characters appear (checked over many passwords)', () => {
+  for (let i = 0; i < 500; i++) {
+    const pw = generatePassword(64, ALL_NO_LOOK_ALIKES);
+    assert.ok(!containsOneOf(pw, LOOK_ALIKES), `look-alike found in ${pw}`);
+  }
+});
+
+test('excludeLookAlikes on: buildCharacterPool contains no look-alike characters', () => {
+  const pool = buildCharacterPool(ALL_NO_LOOK_ALIKES);
+  assert.ok(!containsOneOf(pool, LOOK_ALIKES), pool);
+  // Everything that is NOT a look-alike must still be there.
+  const expected = [...(UPPERCASE + LOWERCASE + NUMBERS + SYMBOLS)]
+    .filter((ch) => !LOOK_ALIKES.includes(ch))
+    .join('');
+  assert.equal(pool, expected);
+});
+
+test('excludeLookAlikes on: every selected type still appears at least once', () => {
+  for (let i = 0; i < 500; i++) {
+    const pw = generatePassword(8, ALL_NO_LOOK_ALIKES);
+    assert.ok(containsOneOf(pw, UPPERCASE), `no uppercase in ${pw}`);
+    assert.ok(containsOneOf(pw, LOWERCASE), `no lowercase in ${pw}`);
+    assert.ok(containsOneOf(pw, NUMBERS), `no number in ${pw}`);
+    assert.ok(containsOneOf(pw, SYMBOLS), `no symbol in ${pw}`);
+    assert.ok(!containsOneOf(pw, LOOK_ALIKES), `look-alike found in ${pw}`);
+  }
+});
+
+test('numbers only + excludeLookAlikes gives only the digits 2–9', () => {
+  assert.equal(
+    buildCharacterPool({ ...NO_TYPES, numbers: true, excludeLookAlikes: true }),
+    '23456789'
+  );
+  for (let i = 0; i < 100; i++) {
+    const pw = generatePassword(16, { ...NO_TYPES, numbers: true, excludeLookAlikes: true });
+    assert.match(pw, /^[2-9]+$/);
+  }
+});
+
+test('excludeLookAlikes off: the pool still contains the look-alike characters', () => {
+  // Explicitly off, and left out entirely (the default), must both keep them.
+  for (const options of [{ ...ALL_TYPES, excludeLookAlikes: false }, ALL_TYPES]) {
+    const pool = buildCharacterPool(options);
+    // '|' is in LOOK_ALIKES but not in our SYMBOLS set, so it's never in the pool.
+    for (const ch of '0Oo1lI') {
+      assert.ok(pool.includes(ch), `missing ${ch}`);
+    }
+  }
 });
