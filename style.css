@@ -13,6 +13,10 @@
   --accent-active: #1e40af;/* darkest blue while pressed */
   --focus: #2563eb;        /* keyboard focus outline */
   --error: #b91c1c;        /* error red */
+  --track: #e2e8f0;        /* strength bar background (light grey) */
+  --weak: #dc2626;         /* strength: red */
+  --medium: #d97706;       /* strength: amber */
+  --strong: #16a34a;       /* strength: green */
   --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
   --radius: 12px;
 }
@@ -75,6 +79,58 @@ h1 {
   /* Monospace: every character the same width, and l / 1 / O / 0 look more different. */
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Courier New", monospace;
   font-size: 1.25rem;
+}
+
+/* ---------- Strength meter ---------- */
+/* Note: don't give .strength a "display" value here. That would override the
+   hidden attribute app.js uses to hide the meter. */
+
+/* The grey track the bar sits in. */
+.strength-track {
+  height: 0.5rem;
+  margin-top: 0.6rem;
+  background: var(--track);
+  border-radius: 999px; /* fully rounded ends */
+  overflow: hidden;     /* keeps the fill inside the rounded track */
+}
+
+/* The coloured bar. Empty until a level class is set on .strength. */
+.strength-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--text-muted);
+  transition: width 0.2s ease; /* short slide when the level changes */
+}
+
+/* One class on .strength sets both the width and the colour of the bar. */
+.strength-weak .strength-fill {
+  width: 33.333%;
+  background: var(--weak);
+}
+
+.strength-medium .strength-fill {
+  width: 66.667%;
+  background: var(--medium);
+}
+
+.strength-strong .strength-fill {
+  width: 100%;
+  background: var(--strong);
+}
+
+/* The words. Normal dark text colour (not red/amber/green), so it's always easy to read. */
+.strength-text {
+  margin: 0.35rem 0 0;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+/* People who ask their device for less motion get no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .strength-fill {
+    transition: none;
+  }
 }
 
 /* ---------- Length slider ---------- */

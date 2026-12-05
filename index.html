@@ -15,6 +15,17 @@
     <div class="field">
       <label for="password">Your new password</label>
       <input type="text" id="password" readonly spellcheck="false" autocomplete="off">
+
+      <!-- Strength meter. app.js sets ONE class on it (strength-weak / -medium / -strong)
+           and the CSS decides the bar's width and colour. The bar is only decoration
+           (aria-hidden); the text says the same thing in words.
+           No aria-live: it changes constantly while dragging the slider. -->
+      <div class="strength" id="strength">
+        <div class="strength-track" aria-hidden="true">
+          <div class="strength-fill"></div>
+        </div>
+        <p class="strength-text" id="strength-text"></p>
+      </div>
     </div>
 
     <!-- Length slider. The number inside the label is updated live by app.js. -->

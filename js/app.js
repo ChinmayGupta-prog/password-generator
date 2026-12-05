@@ -2,7 +2,7 @@
 // No password logic lives here: this file only reads the page, calls generator.js,
 // and shows the result.
 
-import { generatePassword } from './generator.js';
+import { generatePassword, rateStrength } from './generator.js';
 
 // ---------- Find the page elements once ----------
 const passwordBox = document.getElementById('password');
@@ -10,6 +10,15 @@ const lengthSlider = document.getElementById('length');
 const lengthValue = document.getElementById('length-value');
 const generateButton = document.getElementById('generate');
 const errorBox = document.getElementById('error');
+const strengthMeter = document.getElementById('strength');
+const strengthText = document.getElementById('strength-text');
+
+// Which CSS class goes with each strength label. The CSS decides what each looks like.
+const STRENGTH_CLASSES = {
+  Weak: 'strength-weak',
+  Medium: 'strength-medium',
+  Strong: 'strength-strong',
+};
 
 // Every checkbox on the page. (Each one gets a "change" listener below.)
 const checkboxes = {
@@ -43,6 +52,21 @@ function updatePassword() {
     // e.g. no boxes ticked: show the friendly message instead of crashing
     passwordBox.value = '';
     errorBox.textContent = error.message;
+  }
+
+  // Strength meter: rate the same length and options we just used.
+  // We show only the word (Weak / Medium / Strong). rateStrength also returns
+  // bits, but that's jargon for everyday users, so it stays off the screen.
+  const { label } = rateStrength(length, options);
+
+  if (label === null || passwordBox.value === '') {
+    // Nothing to rate (e.g. no boxes ticked): hide the whole meter.
+    strengthMeter.hidden = true;
+  } else {
+    strengthMeter.hidden = false;
+    strengthMeter.classList.remove(...Object.values(STRENGTH_CLASSES)); // clear the old level
+    strengthMeter.classList.add(STRENGTH_CLASSES[label]); // set the new one
+    strengthText.textContent = `Strength: ${label}`;
   }
 }
 
